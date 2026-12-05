@@ -1649,8 +1649,13 @@
     if (M().group) target = el.cast.querySelector('.cast-img[data-who="Load"]');
     else if (modeKey === "load") target = el.portrait;
     if (!target || !target.offsetWidth){ e.classList.remove("on"); return; }
+    if (!target.naturalWidth){
+      e.classList.remove("on");
+      target.addEventListener("load", function(){ setTimeout(positionEars, 30); }, {once:true});
+      return;
+    }
     if (outfitOf("load") === "cat"){ e.classList.remove("on"); return; }
-    var MET = {front1:[0.455,0.536], front:[0.455,0.536], front2:[0.443,0.525], front_b:[0.447,0.531], apron:[0.382,0.461]};
+    var MET = {front1:[0.478,0.536], front:[0.478,0.536], front2:[0.466,0.525], front_b:[0.470,0.531], apron:[0.450,0.461]};
     var met = MET[outfitOf("load")] || [0.485,0.536];
     var sr = el.stage.getBoundingClientRect();
     var r = target.getBoundingClientRect();
@@ -1756,6 +1761,7 @@
     if (m.group){ initCast(); }
     else { setSprite(el.portrait, spriteFor(modeKey, moodByChar[modeKey] || "认真")); }
     positionEars();
+    setTimeout(positionEars, 260);
     preloadSprites(modeKey);
     el.modeMenu.classList.remove("open");
     buildMenu();

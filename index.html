@@ -713,7 +713,7 @@
   var firstRun = false;
 
   function loadCfg(){
-    var base = {key:"", name:"", model:"deepseek-flash", baseUrl:"", allowPortrait:false, outfits:{}, layout:"auto", ears:false};
+    var base = {key:"", name:"", model:"deepseek-flash", baseUrl:"", allowPortrait:false, outfits:{}, layout:"auto", ears:false, earsAdj:{}};
     try { return Object.assign(base, JSON.parse(localStorage.getItem(CFG_KEY) || "{}")); }
     catch(e){ return base; }
   }
@@ -1640,6 +1640,32 @@
     });
   }
 
+  function earsMetrics(img){
+    var w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return null;
+    try {
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      var ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      var d = ctx.getImageData(0, 0, w, h).data;
+      var top = -1;
+      for (var y = 0; y < h && top < 0; y++){
+        for (var x = 0; x < w; x++){ if (d[(y*w+x)*4+3] > 40){ top = y; break; } }
+      }
+      if (top < 0) return null;
+      var y2 = Math.min(h-1, top + Math.round(h*0.16));
+      var minx = w, maxx = 0;
+      for (var yy = top; yy <= y2; yy += 2){
+        for (var xx = 0; xx < w; xx += 2){
+          if (d[(yy*w+xx)*4+3] > 40){ if (xx < minx) minx = xx; if (xx > maxx) maxx = xx; }
+        }
+      }
+      if (maxx <= minx) return null;
+      return { top: top / h, cx: ((minx + maxx) / 2) / w, w: (maxx - minx) / w };
+    } catch(e){ return null; }
+  }
+
   function positionEars(){
     var e = el.ears;
     if (!e) return;
@@ -1655,8 +1681,11 @@
       return;
     }
     if (outfitOf("load") === "cat"){ e.classList.remove("on"); return; }
-    var MET = {front1:[0.492,0.536], front:[0.492,0.536], front2:[0.480,0.525], front_b:[0.484,0.531], apron:[0.480,0.500]};
-    var met = MET[outfitOf("load")] || [0.485,0.536];
+    var MET = {front1:[0.490,0.536], front:[0.490,0.536], front2:[0.478,0.525], front_b:[0.482,0.531], apron:[0.480,0.500]};
+    var curOutfit = outfitOf("load");
+    var met = MET[curOutfit] || [0.490, 0.536];
+    var adj = (cfg.earsAdj && cfg.earsAdj[curOutfit]) || {};
+    var dx = adj.dx || 0, dy = adj.dy || 0, sc = adj.sc || 1;
     var sr = el.stage.getBoundingClientRect();
     var r = target.getBoundingClientRect();
     var nw = target.naturalWidth || r.width;
@@ -1665,9 +1694,9 @@
     var cw = nw * scale, ch = nh * scale;
     var cl = r.left + (r.width - cw) / 2;
     var ct = r.top + (r.height - ch) / 2;
-    var ew = cw * met[1] * 0.92;
-    e.style.left = (cl + cw * met[0] - ew / 2 - sr.left) + "px";
-    e.style.top = (ct + ch * 0.005 - sr.top) + "px";
+    var ew = cw * met[1] * 0.92 * sc;
+    e.style.left = (cl + cw * (met[0] + dx) - ew / 2 - sr.left) + "px";
+    e.style.top = (ct + ch * (0.005 + dy) - sr.top) + "px";
     e.style.width = ew + "px";
     e.style.height = "auto";
     e.classList.add("on");
@@ -1728,6 +1757,34 @@
           toast(cfg.ears ? "戴上猫耳了" : "摘掉猫耳了");
         });
         wrap.appendChild(eb);
+        if (cfg.ears){
+          var adj = document.createElement("div");
+          adj.className = "wchips";
+          adj.style.marginTop = "6px";
+          function adjust(fn){
+            var o = outfitOf("load");
+            cfg.earsAdj = cfg.earsAdj || {};
+            var a = cfg.earsAdj[o] || {dx:0, dy:0, sc:1};
+            fn(a);
+            cfg.earsAdj[o] = a;
+            saveCfg();
+            positionEars();
+          }
+          [["← 左移", function(a){ a.dx = (a.dx||0) - 0.01; }],
+           ["右移 →", function(a){ a.dx = (a.dx||0) + 0.01; }],
+           ["缩小", function(a){ a.sc = Math.max(0.6, (a.sc||1) - 0.05); }],
+           ["放大", function(a){ a.sc = Math.min(1.6, (a.sc||1) + 0.05); }],
+           ["复位", function(a){ a.dx = 0; a.dy = 0; a.sc = 1; }]
+          ].forEach(function(pair){
+            var b2 = document.createElement("button");
+            b2.type = "button";
+            b2.className = "chip";
+            b2.textContent = pair[0];
+            b2.addEventListener("click", function(){ adjust(pair[1]); });
+            adj.appendChild(b2);
+          });
+          wrap.appendChild(adj);
+        }
       }
       sec.appendChild(wrap);
       el.wardrobeBody.appendChild(sec);

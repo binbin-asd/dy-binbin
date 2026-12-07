@@ -250,7 +250,8 @@ window.addEventListener("error", function(e){
     .stage::after{height:40%}
     .cast-img.pos-center{width:56%}
     .cast-img.pos-left,.cast-img.pos-right{width:26%}
-    .panel{border-radius:18px}
+    .panel{border-radius:18px;background:rgba(10,12,18,.58)}
+    body.group-mode .panel{background:rgba(10,13,20,.64)}
   }
 
   /* ---------- 手动布局 ---------- */
@@ -731,7 +732,7 @@ window.addEventListener("error", function(e){
       }
     } catch(e){}
   })();
-  var blushNext = /爱你|想你|喜欢你|亲亲|抱抱|抱你|想抱|心动|告白/.test(text);
+  var blushNext = false;
 
   function outfitOf(ch){
     var c = CHARS[ch];
@@ -1370,7 +1371,7 @@ window.addEventListener("error", function(e){
     autosize();
     el.choices.innerHTML = "";
 
-    blushNext = false;
+    blushNext = /爱你|想你|喜欢你|亲亲|抱抱|抱你|想抱|心动|告白/.test(text);
     msgs.push({role:"user", content:text});
     saveMsgs();
     lastSpeakerShown = null;

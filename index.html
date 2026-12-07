@@ -731,7 +731,7 @@ window.addEventListener("error", function(e){
       }
     } catch(e){}
   })();
-  var blushNext = false;
+  var blushNext = /爱你|想你|喜欢你|亲亲|抱抱|抱你|想抱|心动|告白/.test(text);
 
   function outfitOf(ch){
     var c = CHARS[ch];
@@ -1104,7 +1104,7 @@ window.addEventListener("error", function(e){
       if (item.s === lastS && item.t === lastT){ playTimer = setTimeout(step, 0); return; }
       lastS = item.s; lastT = item.t;
       if (item.s) setCastActive(item.s);
-      var msg = {role:"assistant", speaker:item.s, content:item.t, mood:(item.mood || "")};
+      var msg = {role:"assistant", speaker:item.s, content:item.t, mood:((blushNext && i === 1) ? "害羞" : (item.mood || ""))};
       msgs.push(msg);
       saveMsgs();
       renderMessage(msg);
@@ -1511,7 +1511,7 @@ window.addEventListener("error", function(e){
         var dedup = lines.filter(function(x){ return !recentNorm[normLine(x)]; });
         if (dedup.length) lines = dedup;
         if (!lines.length) lines = ["……"];
-        var lmood = p.mood;
+        var lmood = blushNext ? "害羞" : p.mood;
         blushNext = false;
         t.row.remove();
         lastSpeakerShown = null;
@@ -2090,11 +2090,12 @@ window.addEventListener("error", function(e){
     if (m.group){
       var REV = {lin:"林创", load:"Load", zuo:"左见"};
       Object.keys(REV).forEach(function(ch){
-        var mm = (cfg.moods && cfg.moods[ch]) || moodByChar[ch];
-        if (!mm) return;
+        moodByChar[ch] = "认真";
+        if (cfg.moods) cfg.moods[ch] = "认真";
         var img = el.cast.querySelector('.cast-img[data-who="' + REV[ch] + '"]');
-        if (img) setSprite(img, spriteFor(ch, mm));
+        if (img) setSprite(img, spriteFor(ch, "认真"));
       });
+      saveCfg();
     }
     if (msgs.length <= 1 && m.starters) setChoices(m.starters);
   }

@@ -630,7 +630,7 @@ body.skin-pink{--skin-img:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
     </div>
     <div class="field">
       <label>立绘上下 <span id="yoff-val">0</span></label>
-      <input id="yoff-range" type="range" min="-200" max="200" value="0" style="width:100%">
+      <input id="yoff-range" type="range" min="-400" max="400" value="0" style="width:100%">
     </div>
     <div class="field">
       <label>立绘大小 <span id="zoom-val">100%</span></label>
@@ -678,6 +678,9 @@ body.skin-pink{--skin-img:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
 
 (function(){
   function updateOrientation(){
+    var fixed = window.__layoutFixed;
+    if (fixed === "portrait"){ document.body.classList.add("is-portrait"); return; }
+    if (fixed === "landscape"){ document.body.classList.remove("is-portrait"); return; }
     document.body.classList.toggle("is-portrait", window.innerHeight > window.innerWidth);
   }
   updateOrientation();
@@ -892,7 +895,7 @@ body.skin-pink{--skin-img:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
 
 
 (function(){
-  var EXTRA = {"lin":{"front":{"生气":"angry","冷漠":"black_normal","认真":"normal","无奈":"okfine","难过":"sad","害羞":"shy_smile","担心":"shy_worry","笑":"smile","惊讶":"surprise","思考":"think"},"side":{"生气":"angry","撒娇":"cute","认真":"normal","害羞":"smile","笑":"smile"},"side2":{"认真":"normal","笑":"smile"}},"load":{"front1":{"生气":"angry","撒娇":"cute","开心":"happy","认真":"normal","无奈":"okfine","害羞":"shy_smile","担心":"shy_worry","笑":"smile"},"front":{"生气":"angry","失控":"crazy","哭":"cry","难过":"cute_sad","认真":"normal","无奈":"okfine","害羞":"shy_happy","担心":"shy_worry","笑":"smile"},"front2":{"难过":"cute_sad","开心":"happy","认真":"normal","无奈":"okfine","笑":"smile"},"front_b":{"撒娇":"cute","开心":"happy","认真":"normal","无奈":"okfine","害羞":"shy","担心":"shy_worry","笑":"smile"}},"zuo":{"front":{"生气":"xf_angry","坏笑":"xf_fun_normal","开心":"xf_happy","认真":"xf_normal","害羞":"xf_shy_eye","担心":"xf_shy_worry","笑":"xf_smile"},"side":{"生气":"angry","哭":"cry","坏笑":"fun","开心":"happy","认真":"normal","慌张":"ohno","难过":"sad","害怕":"scary","害羞":"shy","笑":"smile","担心":"worry"},"side_x":{"开心":"happy","笑":"smile","认真":"normal"},"front_sy":{"开心":"happy","害羞":"shy","担心":"shy_worry_smile","笑":"smile","认真":"normal"}}};
+  var EXTRA = {"lin":{"front":{"生气":"angry","冷漠":"black_normal","认真":"normal","无奈":"okfine","难过":"sad","害羞":"shy_smile","担心":"shy_worry","笑":"smile","惊讶":"surprise","思考":"think"},"side":{"生气":"angry","撒娇":"cute","认真":"normal","害羞":"smile","笑":"smile"},"side2":{"认真":"normal","笑":"smile"}},"load":{"front1":{"生气":"angry","撒娇":"cute","开心":"happy","认真":"normal","无奈":"okfine","害羞":"shy_smile","担心":"shy_worry","笑":"smile"},"front":{"生气":"angry","失控":"crazy","哭":"cry","难过":"cute_sad","认真":"normal","无奈":"okfine","害羞":"shy_happy","担心":"shy_worry","笑":"smile"},"front2":{"难过":"cute_sad","开心":"happy","认真":"normal","无奈":"okfine","笑":"smile"},"front_b":{"撒娇":"cute","开心":"happy","认真":"normal","无奈":"okfine","害羞":"shy","担心":"shy_worry","笑":"smile"}},"zuo":{"front":{"生气":"xf_angry","坏笑":"xf_fun_normal","开心":"xf_happy","认真":"xf_normal","害羞":"xf_shy_eye","担心":"xf_shy_worry","笑":"xf_smile"},"side":{"生气":"angry","哭":"cry","坏笑":"fun","开心":"happy","认真":"normal","慌张":"ohno","难过":"sad","害怕":"scary","害羞":"shy","笑":"smile","担心":"worry"},"side_x":{"生气":"smile","撒娇":"happy","认真":"smile","害羞":"happy","笑":"smile","开心":"happy","难过":"smile","担心":"smile","温柔":"smile","惊讶":"happy","思考":"smile","疲惫":"smile","害怕":"smile","无奈":"smile","冷漠":"smile","失控":"smile","慌张":"smile","皱眉":"smile","哭":"smile","坏笑":"smile"},"front_sy":{"生气":"shy","撒娇":"happy","认真":"smile","害羞":"shy","笑":"smile","开心":"happy","难过":"worry","担心":"worry","温柔":"shy_worry_smile","惊讶":"worry","思考":"smile","疲惫":"worry","害怕":"worry","无奈":"worry","冷漠":"smile","失控":"worry","慌张":"worry","皱眉":"shy","哭":"worry","坏笑":"shy"}}};
   Object.keys(EXTRA).forEach(function(ch){
     if (!CHARS[ch] || !CHARS[ch].expr) return;
     Object.keys(EXTRA[ch]).forEach(function(o){
@@ -1088,7 +1091,7 @@ body.skin-pink{--skin-img:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
   }
 
   function applySpriteY(v){
-    v = Math.max(-200, Math.min(200, Number(v) || 0));
+    v = Math.max(-400, Math.min(400, Number(v) || 0));
     document.body.style.setProperty("--sprite-y", v + "px");
     var lab = document.getElementById("yoff-val");
     if (lab) lab.textContent = v;
@@ -1156,6 +1159,13 @@ body.skin-pink{--skin-img:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
   function loadMsgs(){
     var raw = null;
     try { raw = localStorage.getItem(storeKey(modeKey)); } catch(e){}
+    if (!raw){
+      var alts = modeKey === "group" ? ["san"] : (modeKey === "san" ? ["group"] : []);
+      for (var i = 0; i < alts.length; i++){
+        try { raw = localStorage.getItem("lc_h5_msgs_v2_" + alts[i]); } catch(e){}
+        if (raw) break;
+      }
+    }
     if (!raw && modeKey === "lin"){
       try { raw = localStorage.getItem("lc_h5_msgs_v1"); } catch(e){}
     }
@@ -1165,7 +1175,7 @@ body.skin-pink{--skin-img:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
     } catch(e){ return []; }
   }
   function saveMsgs(){
-    try { localStorage.setItem(storeKey(modeKey), JSON.stringify(msgs.slice(-80))); } catch(e){}
+    try { localStorage.setItem(storeKey(modeKey), JSON.stringify(msgs.slice(-2000))); } catch(e){}
   }
 
   function toast(msg, ms){
@@ -1349,7 +1359,19 @@ body.skin-pink{--skin-img:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
     }, 1000);
   }
 
+  function hasSaySprite(ch, mood){
+    try {
+      var c = CHARS[ch]; if (!c) return false;
+      var o = outfitOf(ch);
+      var map = (c.expr[o] || {});
+      var st = map[mood] || map["认真"] || "normal";
+      var key = ch + "/" + o + "/" + st + "_say";
+      return !!(window.LC_SPRITES && window.LC_SPRITES[key]);
+    } catch(e){ return false; }
+  }
+
   function sayFlash(target, ch, mood, ms){
+    if (!hasSaySprite(ch, mood)) return;
     if (!target) return;
     var normSrc = spriteFor(ch, mood);
     var cands = [];
@@ -1651,7 +1673,7 @@ body.skin-pink{--skin-img:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
       var body = {
         model: proxy && proxy.model ? proxy.model : (cfg.model || "deepseek-flash"),
         messages: [
-          {role:"system", content:"把旧记忆和最近的聊天合并成一份新的长期记忆，最多300字。只记事实：她说过的事、约定、喜好、称呼、重要情绪，以及和三个人各自发生过的事。不要评论、不要编、不要写旁白。如果新旧有冲突，以新的为准。"},
+          {role:"system", content:"把旧记忆和最近的聊天合并成一份新的长期记忆，最多800字。必须保留称呼、约定、承诺、喜好、重要事件、关系变化；只记事实：她说过的事、约定、喜好、称呼、重要情绪，以及和三个人各自发生过的事。不要评论、不要编、不要写旁白。如果新旧有冲突，以新的为准。"},
           {role:"user", content:"【旧记忆】" + (oldMem || "（无）") + "\n\n【最近的聊天】\n" + recent}
         ],
         max_tokens: 340,
@@ -1668,10 +1690,21 @@ body.skin-pink{--skin-img:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
   }
 
   function historyPayload(){
+
     var md = M();
     var sys = md.persona;
     if (cfg.name) sys += "\n\n【她怎么称呼】她让你叫她“" + cfg.name + "”，可以偶尔这样叫。";
     sys += "\n\n" + (md.reminder || "");
+    var STYLE = {
+      lin: "说话温和克制，多用短句和「嗯」「……」，习惯用画画、光线、天气作比喻；重逢后更珍惜你，吃醋时先沉默再补一句戳人的话。",
+      load: "语气温软带点坏，喜欢用「过来」「看着我」拿捏人；占有欲强，被提别人会冷下来；重逢后更黏你。",
+      zuo: "在你面前是开朗、直球的，不嘴硬、不冷脸；重逢后很珍惜你，会主动示好，但提到别人时仍会吃味。"
+    };
+    if (md.key && STYLE[md.key]){
+      sys += "\n\n【说话风格】" + STYLE[md.key] + "\n对话要像真人发消息：短句、口语、少旁白，不要写成小说段落，不要替玩家说话。";
+    }
+    sys += "\n\n【关系设定】这是久别重逢。三个人都真心爱着玩家，只是表达方式不同；不要把玩家往外推，也不要对玩家嘴硬。";
+
     if (md.key === "load"){
       sys += "\n\n【关于她和左见】" +
         "你爱她，爱得很直接也很重。占有欲强：想知道她刚才在哪、和谁、什么时候回来；她提到别人、尤其提到左见，你会不高兴，会直接问，也会把话题拉回自己。\n" +
@@ -1927,6 +1960,15 @@ body.skin-pink{--skin-img:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
 
   function applyLayout(){
     var lay = cfg.layout || "auto";
+    window.__layoutFixed = lay === "auto" ? "" : lay;
+    try { window.dispatchEvent(new Event("resize")); } catch(e){}
+    try {
+      if (window.__layoutFixed && screen.orientation && screen.orientation.lock){
+        screen.orientation.lock(window.__layoutFixed === "portrait" ? "portrait" : "landscape").catch(function(){});
+      } else if (screen.orientation && screen.orientation.unlock){
+        screen.orientation.unlock();
+      }
+    } catch(e){}
     document.body.classList.toggle("layout-portrait", lay === "portrait");
     document.body.classList.toggle("layout-landscape", lay === "landscape");
     var chips = document.querySelectorAll("#layout-chips .chip");
@@ -2268,10 +2310,23 @@ body.skin-pink{--skin-img:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
     el.modeMenu.appendChild(setBtn);
   }
 
+  var SPRITE_CACHE = {};
+  function preloadSprites(){
+    if (!window.LC_SPRITES) return;
+    Object.keys(window.LC_SPRITES).forEach(function(k){
+      var src = window.LC_SPRITES[k];
+      if (SPRITE_CACHE[src]) return;
+      var im = new Image(); im.src = src;
+      SPRITE_CACHE[src] = im;
+    });
+  }
+
   function setSprite(img, src){
     if (!img || !src) return;
     if (img.getAttribute("data-src") === src) return;
     img.setAttribute("data-src", src);
+    var cached = SPRITE_CACHE[src];
+    if (cached && cached.complete && cached.naturalWidth){ img.src = src; img.style.opacity = "1"; return; }
     img.style.opacity = "0";
     var pre = new Image();
     pre.onload = function(){ img.src = src; img.style.opacity = "1"; };

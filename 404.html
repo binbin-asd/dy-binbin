@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f15">
+<title>页面不存在 · 空盒子</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(120% 90% at 50% 0%, #16203a 0%, #0d0f15 55%, #080a10 100%);
+    color: #e9eefb;
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 24px;
+    text-align: center;
+  }
+  .box {
+    max-width: 420px;
+    padding: 32px 28px;
+    border: 1px solid rgba(150, 180, 255, .14);
+    border-radius: 20px;
+    background: rgba(13, 16, 24, .72);
+    backdrop-filter: blur(12px);
+  }
+  .code {
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: #7fb6ff;
+    line-height: 1;
+    margin-bottom: 14px;
+  }
+  h1 { font-size: 19px; font-weight: 600; margin: 0 0 10px; }
+  p { margin: 0 0 22px; color: #9aa6bf; font-size: 14px; line-height: 1.7; }
+  a {
+    display: inline-block;
+    padding: 11px 26px;
+    border-radius: 999px;
+    background: rgba(96, 148, 255, .24);
+    border: 1px solid rgba(127, 182, 255, .34);
+    color: #cfe1ff;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  a:active { transform: scale(.97); }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="code">404</div>
+    <h1>这一页不见了</h1>
+    <p>链接可能已经失效，或者地址打错了一个字。</p>
+    <a href="./">回到空盒子</a>
+  </div>
+</body>
+</html>
